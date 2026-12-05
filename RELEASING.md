@@ -10,7 +10,9 @@ release publication are separate actions.
 2. Review and commit this bootstrap branch, then push and integrate it into `main`. Run
    CI, observe the exact check context and GitHub App integration ID, and enable
    required CI in a follow-up infrastructure change. Do not guess the ID.
+
 3. Create the GitHub environment `pypi` with appropriate release approval rules.
+
 4. In PyPI's Publishing settings, add a pending GitHub trusted publisher:
 
    | Field             | Value                   |
@@ -23,8 +25,10 @@ release publication are separate actions.
 
    Name availability is not a reservation. The first successful trusted upload creates
    the project. No API-token secret is needed.
+
 5. Run `nix fmt -- --ci`, `nix flake check`, and `nix build`. Inspect wheel and sdist
    metadata and try the README example against the installed wheel.
+
 6. Choose a version, create its `vVERSION` tag, and publish an approved GitHub release
    for that tag. `release.yml` checks the project, builds and inspects distributions,
    verifies their versions, and publishes through OIDC. The PyPI job does not rebuild
