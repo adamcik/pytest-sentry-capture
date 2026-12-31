@@ -4,12 +4,13 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,6 +27,12 @@ jobs:
       - name: Verify uv lockfile cooldown
         uses: adamcik/nix-tooling/actions/verify-uv-lock@3ed4a85c6a790d573374347dc5619b63c97ef846
       - uses: adamcik/nix-tooling/actions/nix-setup@03474cbd37cedc82f533d69a65cdd23237b5798e
+      - name: Scan for secrets
+        uses: adamcik/nix-tooling/actions/secret-scan@7a3439fd69443c6658da99562a5e66e25833b719
+        with:
+          mode: ${{ github.event_name == 'pull_request' && 'changes' || 'full' }}
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
       - run: nix fmt -- --ci
       - run: nix flake check
       - name: Inspect release distributions
